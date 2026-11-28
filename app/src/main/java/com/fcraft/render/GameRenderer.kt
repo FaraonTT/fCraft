@@ -61,15 +61,20 @@ class GameRenderer(private val s: GameSession) : GLSurfaceView.Renderer {
             vec4 t = texture(uTex, vUV);
             float a = t.a * vCol.a;
             if (a < 0.1) discard;
-            vec3 warm = vec3(1.0, 0.84, 0.56);
-            vec3 L = vec3(max(vLight.x * uSky, uMin));
-            L = max(L, warm * vLight.y);
-            if (uHeld.w > 0.0) {
-                float hd = clamp(1.0 - length(vPos - uHeld.xyz) / uHeld.w, 0.0, 1.0);
-                L = max(L, warm * hd * 0.95);
+            vec3 L;
+            if (uShadersEnabled > 0.5) {
+                vec3 warm = vec3(1.0, 0.84, 0.56);
+                L = vec3(max(vLight.x * uSky, uMin));
+                L = max(L, warm * vLight.y);
+                if (uHeld.w > 0.0) {
+                    float hd = clamp(1.0 - length(vPos - uHeld.xyz) / uHeld.w, 0.0, 1.0);
+                    L = max(L, warm * hd * 0.95);
+                }
+            } else {
+                L = vec3(max(max(vLight.x * uSky, vLight.y), uMin));
             }
             vec3 c = t.rgb * vCol.rgb * L;
-            float f = clamp((vDist - uFogS) / (uFogE - uFogS), 0.0, 1.0);
+            float f = clamp((vDist - uFogS) / (uFogE - uFogS), 0.0, 1.0) * uFogEnabled;
             o = vec4(mix(c, uFog, f), a);
         }""".trimIndent()
 
